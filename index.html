@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Checklist de Alinhamento de Rolos</title>
+    <style>
+        :root {
+            --primary: #e05206; /* Laranja Industrial ArcelorMittal */
+            --secondary: #1e293b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #cbd5e1;
+            --inferior-color: #0284c7; /* Azul para Base Inferior */
+            --superior-color: #b45309; /* Bronze para Base Superior */
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--secondary);
+            padding: 10px;
+            padding-bottom: 30px;
+        }
+
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, var(--secondary), #334155);
+            color: white;
+            padding: 15px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .header h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; }
+        .header p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+        .meta-container {
+            background: var(--card);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 700;
+            font-size: 11px;
+            color: #475569;
+            text-transform: uppercase;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 16px; /* Impede o zoom automático indesejado em telas touch */
+            outline: none;
+            background: #fff;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        /* Botões de Marcar Tipo: Base Inferior ou Superior */
+        .type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .radio-btn {
+            position: relative;
+            text-align: center;
+            background: #e2e8f0;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        /* Esconde o input radio padrão */
+        .type-selector input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        /* Estilo quando "Marcado" */
+        #radio-inferior:checked + label {
+            background-color: var(--inferior-color);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.4);
+        }
+
+        #radio-superior:checked + label {
+            background-color: var(--superior-color);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(180, 83, 9, 0.4);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin: 15px 0 8px 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .color-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Container Dinâmico dos Cards */
+        .cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-card {
+            background: var(--card);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            border-left: 6px solid #cbd5e1;
+            transition: border-color 0.2s;
+        }
+
+        .item-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            padding: 4px 6px;
+            border-radius: 4px;
+        }
+
+        .item-num {
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .measure-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .measure-grid.duplo {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .measure-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 6px 4px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .measure-box span {
+            display: block;
+            font-size: 9px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .measure-box input {
+            text-align: center;
+            font-weight: 700;
+            padding: 6px 2px;
+        }
+
+        /* Cores de Tolerância Automática */
+        .measure-box.ok {
+            background-color: #d1fae5;
+            border-color: var(--success);
+        }
+        .measure-box.fora {
+            background-color: #fee2e2;
+            border-color: var(--danger);
+        }
+
+        /* Botões operacionais */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-top: 12px;
+        }
+
+        .btn-report { background: var(--success); }
+        .btn-clear { background: #64748b; margin-top: 6px; }
+
+        #output-container {
+            display: none;
+            margin-top: 15px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px dashed #cbd5e1;
+        }
+
+        #output-text {
+            width: 100%;
+            height: 220px;
+            font-family: monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            resize: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2>Alinhamento de Segmento</h2>
+        <p>Critério Técnico: 2mm +/- 0,10mm</p>
+    </div>
+
+    <div class="meta-container">
+        <div class="form-row">
+            <div>
+                <label>Nº Equipamento:</label>
+                <input type="text" id="equipamento" value="SEGMENTO 8/14">
+            </div>
+            <div>
+                <label>Nº OM:</label>
+                <input type="text" id="om" placeholder="Ex: 900035187706">
+            </div>
+        </div>
+        <div class="form-row">
+            <div>
+                <label>Executante:</label>
+                <input type="text" id="executante" placeholder="Nome do inspetor">
+            </div>
+            <div>
+                <label>Data:</label>
+                <input type="text" id="data_insp" placeholder="01/01/2026">
+            </div>
+        </div>
+    </div>
+
+    <label style="margin-left: 2px;">Marcar Tipo de Base:</label>
+    <div class="type-selector">
+        <div>
+            <input type="radio" id="radio-inferior" name="base_tipo" value="inferior" checked onchange="alternarTipoBase()">
+            <label for="radio-inferior" class="radio-btn">Base Inferior</label>
+        </div>
+        <div>
+            <input type="radio" id="radio-superior" name="base_tipo" value="superior" onchange="alternarTipoBase()">
+            <label for="radio-superior" class="radio-btn">Base Superior</label>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <span class="color-indicator" id="status-cor" style="background-color: var(--inferior-color);"></span>
+        <span id="status-texto">Formulário: Base Inferior</span>
+    </div>
+
+    <form id="checklist-form">
+        <div class="cards-container" id="dinamic-cards">
+            </div>
+
+        <button type="button" class="btn btn-report" onclick="gerarRelatorio()">Gerar Relatório Técnico</button>
+        <button type="button" class="btn btn-clear" onclick="limparFormulario()">Limpar Tudo</button>
+    </form>
+
+    <div id="output-container">
+        <label>Texto Pronto para Copiar e Enviar:</label>
+        <textarea id="output-text" readonly></textarea>
+        <button type="button" class="btn" style="background: #2563eb;" onclick="copiarTexto()">Copiar Relatório</button>
+    </div>
+
+    <script>
+        // Lista exata fornecida por você
+        const estruturaRolos = [
+            { id: "1", tipo: "Rolos", ordem: ["Grande", "Médio", "Pequeno"] },
+            { id: "2", tipo: "Rolos", ordem: ["Pequeno", "Médio", "Grande"] },
+            { id: "3", tipo: "Rolos", ordem: ["Grande", "Médio", "Pequeno"] },
+            { id: "4", tipo: "Motriz", ordem: ["Médio (1)", "Médio (2)"] },
+            { id: "5-A", tipo: "Rolos", ordem: ["Grande", "Médio", "Pequeno"] },
+            { id: "5-B", tipo: "Rolos", ordem: ["Pequeno", "Médio", "Grande"] },
+            { id: "6", tipo: "Rolos", ordem: ["Grande", "Médio", "Pequeno"] },
+            { id: "7", tipo: "Rolos", ordem: ["Pequeno", "Médio", "Grande"] },
+            { id: "8", tipo: "Rolos", ordem: ["Grande", "Médio", "Pequeno"] },
+            { id: "9", tipo: "Rolos", ordem: ["Pequeno", "Médio", "Grande"] }
+        ];
+
+        // Retorna a base selecionada atualmente ("inferior" ou "superior")
+        function obterBaseAtiva() {
+            return document.querySelector('input[name="base_tipo"]:checked').value;
+        }
+
+        // Altera visualmente os títulos e recarrega os cards correspondentes
+        function alternarTipoBase() {
+            const baseAtiva = obterBaseAtiva();
+            const indicadorCor = document.getElementById('status-cor');
+            const indicadorTexto = document.getElementById('status-texto');
+
+            if (baseAtiva === 'inferior') {
+                indicadorCor.style.backgroundColor = 'var(--inferior-color)';
+                indicadorTexto.innerText = 'Formulário: Base Inferior';
+            } else {
+                indicadorCor.style.backgroundColor = 'var(--superior-color)';
+                indicadorTexto.innerText = 'Formulário: Base Superior';
+            }
+
+            renderizarCards();
+        }
+
+        // Renderiza os cartões na tela atualizando as bordas e buscando dados salvos
+        function renderizarCards() {
+            const baseAtiva = obterBaseAtiva();
+            const container = document.getElementById('dinamic-cards');
+            container.innerHTML = "";
+
+            estruturaRolos.forEach(rolo => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.style.borderLeftColor = baseAtiva === 'inferior' ? 'var(--inferior-color)' : 'var(--superior-color)';
+
+                const isDuplo = rolo.ordem.length === 2;
+                const gridClasse = isDuplo ? 'measure-grid duplo' : 'measure-grid';
+
+                let boxesHtml = "";
+                rolo.ordem.forEach(tamanho => {
+                    // Chave única para salvar na memória interna do navegador
+                    const inputId = `input_${baseAtiva}_r${rolo.id}_${tamanho.replace(/\s+/g, '')}`;
+                    
+                    // Busca se já existia algum valor digitado anteriormente para essa base
+                    const valorSalvo = localStorage.getItem('arc_' + inputId) || '';
+                    
+                    // Define a classe de cor se já houver valor
+                    let classeTolerancia = "measure-box";
+                    if (valorSalvo !== '') {
+                        const v = parseFloat(valorSalvo);
+                        classeTolerancia = (v >= 1.90 && v <= 2.10) ? "measure-box ok" : "measure-box fora";
+                    }
+
+                    boxesHtml += `
+                        <div class="${classeTolerancia}" id="box_${inputId}">
+                            <span>${tamanho}</span>
+                            <input type="number" id="${inputId}" step="0.01" placeholder="0.00" value="${valorSalvo}"
+                                data-base="${baseAtiva}" data-rolo="${rolo.id}" data-tipo="${tamanho}"
+                                oninput="processarEntrada(this)">
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="item-title">
+                        <span>${rolo.tipo}</span>
+                        <span class="item-num">Nº ${rolo.id}</span>
+                    </div>
+                    <div class="${gridClasse}">
+                        ${boxesHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Processa o valor digitado, aplica cor de tolerância e salva no celular
+        function processarEntrada(input) {
+            const valor = parseFloat(input.value);
+            const box = document.getElementById('box_' + input.id);
+            
+            if (input.value.trim() === "" || isNaN(valor)) {
+                box.className = "measure-box";
+                localStorage.removeItem('arc_' + input.id);
+                return;
+            }
+
+            // Critério ArcelorMittal: Nominal 2.00mm -> Verde entre 1.90 e 2.10mm. Fora disso fica vermelho.
+            if (valor >= 1.90 && valor <= 2.10) {
+                box.className = "measure-box ok";
+            } else {
+                box.className = "measure-box fora";
+            }
+
+            localStorage.setItem('arc_' + input.id, input.value);
+        }
+
+        // Recuperar metadados iniciais ao abrir o app
+        function carregarMetadados() {
+            document.getElementById('om').value = localStorage.getItem('arc_meta_om') || '';
+            document.getElementById('executante').value = localStorage.getItem('arc_meta_exec') || '';
+            document.getElementById('data_insp').value = localStorage.getItem('arc_meta_data') || '';
+        }
+
+        document.getElementById('om').addEventListener('input', (e) => localStorage.setItem('arc_meta_om', e.target.value));
+        document.getElementById('executante').addEventListener('input', (e) => localStorage.setItem('arc_meta_exec', e.target.value));
+        document.getElementById('data_insp').addEventListener('input', (e) => localStorage.setItem('arc_meta_data', e.target.value));
+
+        function limparFormulario() {
+            if (confirm("Deseja limpar todos os dados salvos das duas bases?")) {
+                localStorage.clear();
+                document.getElementById('checklist-form').reset();
+                document.getElementById('om').value = '';
+                document.getElementById('executante').value = '';
+                document.getElementById('data_insp').value = '';
+                renderizarCards();
+                document.getElementById('output-container').style.display = 'none';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function gerarRelatorio() {
+            const equip = document.getElementById('equipamento').value;
+            const om = document.getElementById('om').value || "N/I";
+            const exec = document.getElementById('executante').value || "N/I";
+            const data = document.getElementById('data_insp').value || "N/I";
+
+            let txt = `📋 *RELATÓRIO DE ALINHAMENTO DE ROLOS*\n`;
+            txt += `⚙️ *Equipamento:* ${equip}\n`;
+            txt += `🔢 *OM:* ${om}\n`;
+            txt += `👤 *Inspetor:* ${exec}\n`;
+            txt += `📅 *Data:* ${data}\n`;
+            txt += `==================================\n\n`;
+
+            const bases = ['inferior', 'superior'];
+            let temMedicaoGeral = false;
+
+            bases.forEach(base => {
+                let txtBase = `▶️ *BASE ${base.toUpperCase()}*\n`;
+                let temMedicaoNaBase = false;
+
+                estruturaRolos.forEach(rolo => {
+                    let txtRolo = `  • *Rolo Nº ${rolo.id}:*\n`;
+                    let temMedicaoNoRolo = false;
+
+                    rolo.ordem.forEach(tamanho => {
+                        const inputId = `input_${base}_r${rolo.id}_${tamanho.replace(/\s+/g, '')}`;
+                        const valorSalvo = localStorage.getItem('arc_' + inputId);
+
+                        if (valorSalvo) {
+                            temMedicaoGeral = true;
+                            temMedicaoNaBase = true;
+                            temMedicaoNoRolo = true;
+                            const v = parseFloat(valorSalvo);
+                            const statusTag = (v < 1.90 || v > 2.10) ? `❌ (Fora)` : `✅`;
+                            txtRolo += `    - ${tamanho}: ${v.toFixed(2)} mm ${statusTag}\n`;
+                        }
+                    });
+
+                    if (temMedicaoNoRolo) {
+                        txtBase += txtRolo;
+                    }
+                });
+
+                if (temMedicaoNaBase) {
+                    txt += txtBase + `\n`;
+                }
+            });
+
+            if (!temMedicaoGeral) {
+                alert("Nenhuma medição foi realizada ainda.");
+                return;
+            }
+
+            const container = document.getElementById('output-container');
+            const textarea = document.getElementById('output-text');
+            
+            textarea.value = txt;
+            container.style.display = 'block';
+            textarea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copiarTexto() {
+            const textarea = document.getElementById('output-text');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(textarea.value).then(() => {
+                alert("Copiado com sucesso!");
+            });
+        }
+
+        // Execuções ao iniciar
+        renderizarCards();
+        carregarMetadados();
+    </script>
+</body>
+</html>
